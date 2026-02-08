@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fertilis AI — Fertile Playground for AI</title>
+  <meta name="description" content="Fertilis AI builds open-source AI tools — from agent frameworks to intelligent editors. Based in Montreal, Canada.">
+  <meta property="og:title" content="Fertilis AI">
+  <meta property="og:description" content="Fertile playground for AI. Open-source tools for the next generation of intelligent software.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fertilis.ai">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --cyan: #00FFE0;
+      --cyan-dim: rgba(0, 255, 224, 0.3);
+      --cyan-glow: rgba(0, 255, 224, 0.08);
+      --gray: #666666;
+      --gray-dark: #333333;
+      --gray-light: #999999;
+      --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+    }
+
+    ::selection {
+      background: var(--cyan);
+      color: var(--black);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ─── Navigation ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--black);
+      border-bottom: 1px solid var(--gray-dark);
+      font-size: 0.8rem;
+    }
+
+    .nav-logo {
+      color: var(--cyan);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-logo .prompt {
+      color: var(--gray);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--gray-light);
+      font-size: 0.75rem;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    .nav-github {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--gray-dark);
+      transition: all 0.15s;
+    }
+
+    .nav-github:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .nav-github svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 1.5rem 4rem;
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .hero-ascii {
+      color: var(--cyan);
+      font-size: 0.8rem;
+      line-height: 1.2;
+      margin-bottom: 2rem;
+      opacity: 0.6;
+      white-space: pre;
+      opacity: 0;
+      animation: fadeIn 0.5s ease 0.2s forwards;
+    }
+
+    .hero-prompt {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 0.4s ease 0.4s forwards;
+    }
+
+    .hero h1 {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      color: var(--white);
+    }
+
+    .hero h1 .cursor {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.1em;
+      background: var(--cyan);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .hero-tagline {
+      color: var(--gray-light);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeIn 0.5s ease 0.6s forwards;
+    }
+
+    .hero-tagline .cyan {
+      color: var(--cyan);
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeIn 0.5s ease 0.8s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      background: var(--cyan);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 20px var(--cyan-dim);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border: 1px solid var(--gray-dark);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .hero-status {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray-dark);
+      font-size: 0.7rem;
+      color: var(--gray);
+      display: flex;
+      gap: 2rem;
+      opacity: 0;
+      animation: fadeIn 0.5s ease 1s forwards;
+    }
+
+    .hero-status span {
+      color: var(--cyan);
+    }
+
+    /* ─── Section Shared ─── */
+    section {
+      padding: 5rem 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-border {
+      border-top: 1px solid var(--gray-dark);
+    }
+
+    .section-header {
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--gray);
+    }
+
+    /* ─── Projects — File Listing ─── */
+    .projects-table {
+      width: 100%;
+      border: 1px solid var(--gray-dark);
+    }
+
+    .projects-header {
+      display: grid;
+      grid-template-columns: 50px 160px 100px 1fr 80px;
+      gap: 0;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--gray-dark);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 0.65rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .project-row {
+      display: grid;
+      grid-template-columns: 50px 160px 100px 1fr 80px;
+      gap: 0;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--gray-dark);
+      transition: all 0.15s;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+
+    .project-row:last-child {
+      border-bottom: none;
+    }
+
+    .project-row:hover {
+      background: var(--cyan-glow);
+    }
+
+    .project-row:hover .project-name {
+      color: var(--cyan);
+    }
+
+    /* Glitch effect on hover */
+    .project-row:hover .project-name {
+      animation: glitch 0.3s ease;
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 1px); }
+      40% { transform: translate(2px, -1px); }
+      60% { transform: translate(-1px, -1px); }
+      80% { transform: translate(1px, 1px); }
+      100% { transform: translate(0); }
+    }
+
+    .project-idx {
+      color: var(--gray);
+      font-size: 0.75rem;
+    }
+
+    .project-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: color 0.15s;
+    }
+
+    .project-lang {
+      color: var(--cyan);
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+
+    .project-desc {
+      color: var(--gray-light);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      padding-right: 1rem;
+    }
+
+    .project-link-icon {
+      color: var(--gray);
+      font-size: 0.75rem;
+      text-align: right;
+      transition: color 0.15s;
+    }
+
+    .project-row:hover .project-link-icon {
+      color: var(--cyan);
+    }
+
+    /* Expanded details row */
+    .project-details {
+      grid-column: 1 / -1;
+      padding-top: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .project-tag {
+      font-size: 0.6rem;
+      color: var(--gray);
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--gray-dark);
+      letter-spacing: 0.03em;
+    }
+
+    .project-row:hover .project-tag {
+      border-color: var(--cyan-dim);
+      color: var(--gray-light);
+    }
+
+    /* ─── Philosophy — Terminal Comments ─── */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--gray-dark);
+      border: 1px solid var(--gray-dark);
+    }
+
+    .philosophy-block {
+      background: var(--black);
+      padding: 2rem 1.5rem;
+    }
+
+    .philosophy-comment {
+      color: var(--gray);
+      font-size: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .philosophy-block h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--white);
+    }
+
+    .philosophy-block h3 .cyan {
+      color: var(--cyan);
+    }
+
+    .philosophy-block p {
+      font-size: 0.75rem;
+      color: var(--gray-light);
+      line-height: 1.7;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid var(--gray-dark);
+      padding: 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .footer-line {
+      font-size: 0.75rem;
+      color: var(--gray);
+      text-align: center;
+    }
+
+    .footer-line .prompt {
+      color: var(--gray);
+    }
+
+    .footer-line a {
+      color: var(--gray-light);
+      transition: color 0.15s;
+    }
+
+    .footer-line a:hover {
+      color: var(--cyan);
+    }
+
+    .footer-line .sep {
+      color: var(--gray-dark);
+      margin: 0 0.5rem;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      nav {
+        padding: 0.75rem 1rem;
+      }
+
+      .nav-links a:not(.nav-github) {
+        display: none;
+      }
+
+      .hero {
+        padding: 5rem 1rem 3rem;
+      }
+
+      .hero-ascii {
+        font-size: 0.45rem;
+        overflow-x: auto;
+      }
+
+      .hero-status {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      section {
+        padding: 4rem 1rem;
+      }
+
+      .projects-header {
+        display: none;
+      }
+
+      .project-row {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+        padding: 1rem;
+      }
+
+      .project-idx {
+        display: none;
+      }
+
+      .project-lang {
+        font-size: 0.65rem;
+      }
+
+      .project-desc {
+        padding-right: 0;
+      }
+
+      .project-link-icon {
+        text-align: left;
+      }
+
+      .philosophy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 1.75rem;
+      }
+
+      .hero-ascii {
+        display: none;
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        width: 100%;
+        max-width: 260px;
+      }
+
+      .btn-primary, .btn-secondary {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <a href="/" class="nav-logo"><span class="prompt">$</span> fertilis.ai</a>
+    <div class="nav-links">
+      <a href="#projects">[projects]</a>
+      <a href="#philosophy">[about]</a>
+      <a href="https://github.com/fertilisai" target="_blank" rel="noopener" class="nav-github">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        gh
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-ascii" aria-hidden="true">
+ _____          _   _ _ _             _
+|  ___|__ _ __ | |_(_) (_)___   __ _ (_)
+| |_ / _ \ '__|| __| | | / __| / _` || |
+|  _|  __/ |   | |_| | | \__ \| (_| || |
+|_|  \___|_|    \__|_|_|_|___(_)__,_||_|</div>
+    <div class="hero-prompt">> init fertilis-ai --location montreal</div>
+    <h1 id="typed-heading"></h1>
+    <p class="hero-tagline">
+      We build <span class="cyan">open-source tools</span> that make artificial intelligence more accessible, more useful, and more human.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">
+        ls ./projects
+      </a>
+      <a href="https://github.com/fertilisai" target="_blank" rel="noopener" class="btn-secondary">
+        gh repo list
+      </a>
+    </div>
+    <div class="hero-status">
+      <div>STATUS: <span>ACTIVE</span></div>
+      <div>LOCATION: <span>MONTREAL</span></div>
+      <div>LICENSE: <span>MIT</span></div>
+      <div>REPOS: <span>5</span></div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects" class="section-border">
+    <div class="section-header reveal">
+      <span class="section-label">// projects</span>
+      <span class="section-title">$ ls -la ./open-source</span>
+    </div>
+
+    <div class="projects-table reveal">
+      <div class="projects-header">
+        <span>#</span>
+        <span>NAME</span>
+        <span>LANG</span>
+        <span>DESCRIPTION</span>
+        <span>LINK</span>
+      </div>
+
+      <a href="https://github.com/fertilisai/agentkit" target="_blank" rel="noopener" class="project-row">
+        <span class="project-idx">001</span>
+        <span class="project-name">AgentKit</span>
+        <span class="project-lang">TypeScript</span>
+        <span class="project-desc">TypeScript-first agent framework. Sandboxed execution, progressive skill loading, multi-provider support, composable primitives.</span>
+        <span class="project-link-icon">-></span>
+        <div class="project-details">
+          <span class="project-tag">agents</span>
+          <span class="project-tag">multi-provider</span>
+          <span class="project-tag">sandboxed</span>
+          <span class="project-tag">react-hooks</span>
+          <span class="project-tag">mcp</span>
+          <span class="project-tag">yaml</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/fertilisai/sapio-react-v2" target="_blank" rel="noopener" class="project-row">
+        <span class="project-idx">002</span>
+        <span class="project-name">Sapio</span>
+        <span class="project-lang">TypeScript</span>
+        <span class="project-desc">A better LLM chat. Multi-provider desktop interface with streaming, canvas artifacts, project organization.</span>
+        <span class="project-link-icon">-></span>
+        <div class="project-details">
+          <span class="project-tag">react</span>
+          <span class="project-tag">openai</span>
+          <span class="project-tag">openrouter</span>
+          <span class="project-tag">lm-studio</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/fertilisai/tesseract" target="_blank" rel="noopener" class="project-row">
+        <span class="project-idx">003</span>
+        <span class="project-name">Tesseract</span>
+        <span class="project-lang">JavaScript</span>
+        <span class="project-desc">AI-powered markdown editor. Dual editing modes, natural-language document modification, one-click HTML export.</span>
+        <span class="project-link-icon">-></span>
+        <div class="project-details">
+          <span class="project-tag">vanilla-js</span>
+          <span class="project-tag">markdown</span>
+          <span class="project-tag">openai</span>
+          <span class="project-tag">prism</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/fertilisai/sapio-chrome-extension" target="_blank" rel="noopener" class="project-row">
+        <span class="project-idx">004</span>
+        <span class="project-name">Sapio Extension</span>
+        <span class="project-lang">JavaScript</span>
+        <span class="project-desc">Chrome extension for direct GPT access. Single-click AI from any tab. No login, no timeouts, fully configurable.</span>
+        <span class="project-link-icon">-></span>
+        <div class="project-details">
+          <span class="project-tag">chrome</span>
+          <span class="project-tag">gpt-api</span>
+          <span class="project-tag">dark-mode</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/fertilisai/nwsfx-client" target="_blank" rel="noopener" class="project-row">
+        <span class="project-idx">005</span>
+        <span class="project-name">Nwsfx</span>
+        <span class="project-lang">Py + React</span>
+        <span class="project-desc">Smart news aggregator. Curated sources, topic curation, Artifact-inspired reading experience powered by FastAPI.</span>
+        <span class="project-link-icon">-></span>
+        <div class="project-details">
+          <span class="project-tag">fastapi</span>
+          <span class="project-tag">react</span>
+          <span class="project-tag">rss</span>
+          <span class="project-tag">curation</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section id="philosophy" class="section-border">
+    <div class="section-header reveal">
+      <span class="section-label">// philosophy</span>
+      <span class="section-title">$ cat ./MANIFESTO.md</span>
+    </div>
+
+    <div class="philosophy-grid reveal">
+      <div class="philosophy-block">
+        <div class="philosophy-comment">// open_by_default</div>
+        <h3><span class="cyan">01</span> Open by default</h3>
+        <p>Every project is MIT-licensed and open-source. We believe the best AI tools are built in the open, shaped by the people who use them.</p>
+      </div>
+      <div class="philosophy-block">
+        <div class="philosophy-comment">// small_and_sharp</div>
+        <h3><span class="cyan">02</span> Small & sharp</h3>
+        <p>We favor focused tools over sprawling platforms. Each project solves a specific problem well — a sharp blade, not a Swiss army knife.</p>
+      </div>
+      <div class="philosophy-block">
+        <div class="philosophy-comment">// human_first_ai</div>
+        <h3><span class="cyan">03</span> Human-first AI</h3>
+        <p>AI should amplify human capability, not replace it. Our tools keep you in control — augmenting your workflow, not automating it away.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-line">
+      <span class="prompt">$</span> exit
+      <span class="sep">|</span>
+      <a href="https://github.com/fertilisai" target="_blank" rel="noopener">fertilis.ai</a>
+      <span class="sep">|</span>
+      montreal
+      <span class="sep">|</span>
+      2025
+    </div>
+  </footer>
+
+  <script>
+    // ─── Nav scroll effect ───
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // ─── Typewriter effect for hero heading ───
+    const heading = document.getElementById('typed-heading');
+    const text = 'Fertile playground for AI';
+    let charIndex = 0;
+
+    function typeChar() {
+      if (charIndex < text.length) {
+        heading.textContent = text.slice(0, charIndex + 1);
+        // Add cursor span
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        cursor.innerHTML = '&nbsp;';
+        heading.appendChild(cursor);
+        charIndex++;
+        setTimeout(typeChar, 60 + Math.random() * 40);
+      } else {
+        // Keep blinking cursor at the end
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        cursor.innerHTML = '&nbsp;';
+        heading.appendChild(cursor);
+      }
+    }
+
+    // Start typewriter after a short delay
+    setTimeout(typeChar, 800);
+
+    // ─── Scroll reveal ───
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // ─── Smooth anchor scrolling ───
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
