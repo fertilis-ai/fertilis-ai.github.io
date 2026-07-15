@@ -10,7 +10,7 @@
 
 We build **open-source tools** that make artificial intelligence more accessible, more useful, and more human.
 
-`STATUS: ACTIVE` · `LOCATION: MONTREAL` · `LICENSE: MIT` · `REPOS: 1`
+`STATUS: ACTIVE` · `LOCATION: MONTREAL` · `LICENSE: MIT` · `REPOS: 2`
 
 ---
 
@@ -18,9 +18,10 @@ We build **open-source tools** that make artificial intelligence more accessible
 
 | # | Name | Lang | Description |
 |---|------|------|-------------|
-| 001 | [Sapio](https://github.com/fertilis-ai/sapio-tauri) | Rust + TypeScript | A better LLM chat. Multi-provider Tauri desktop app with streaming, canvas artifacts, project organization. |
+| 001 | [Verbalis](https://github.com/fertilis-ai/verbalis-app) | Rust + TypeScript | A better LLM chat. Multi-provider Tauri desktop app with streaming, canvas artifacts, project organization. |
+| 002 | [Vocalis](https://github.com/fertilis-ai/vocalis-app) | Rust + TypeScript | Local-first realtime speech app for macOS — STT, TTS, and voice cloning. Built on Tauri v2, Rust, and React 19. |
 
-`tauri` `rust` `multi-provider` `desktop`
+`tauri` `rust` `multi-provider` `desktop` `speech` `local-first`
 
 ---
 
